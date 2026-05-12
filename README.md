@@ -1,58 +1,316 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# 📚 SIM Sekolah API
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+> **Sistem Informasi Manajemen Sekolah** – REST API berbasis Laravel untuk mengelola data siswa, guru, dan kelas. Dilengkapi autentikasi Sanctum, upload foto, dan response API yang terstruktur.
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## 🚀 Fitur Utama
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- 🔐 **Autentikasi & Otorisasi** – Register, Login, Logout, dan Proteksi Route dengan Laravel Sanctum.
+- 👩‍🎓 **Manajemen Siswa** – CRUD data siswa, termasuk upload foto profil.
+- 👨‍🏫 **Manajemen Guru** – Kelola data guru beserta relasi ke user (akun login).
+- 🏫 **Manajemen Kelas** – Atur kelas, tetapkan wali kelas, dan lihat daftar siswa per kelas.
+- 📁 **Upload File** – Simpan foto siswa ke storage lokal (disk `public`).
+- 📦 **Response JSON Standar** – Menggunakan API Resources untuk output yang seragam.
+- 🧪 **Testing Lengkap** – Unit test (Service layer) dan Integration test (API endpoint).
+- 🧩 **Service Layer Pattern** – Business logic terpisah dari controller untuk kode yang bersih dan mudah diuji.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+---
 
-## Learning Laravel
+## 🧱 Tech Stack
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+| Teknologi | Deskripsi |
+|-----------|-----------|
+| **Laravel 10/11** | Framework PHP Backend |
+| **Sanctum** | API Token Authentication |
+| **MySQL / SQLite** | Database (production/testing) |
+| **PHPUnit** | Testing framework |
+| **Postman** | API client & dokumentasi interaktif |
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+---
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+## 📂 Struktur Proyek (Pattern & Architecture)
 
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+```
+app/
+├── Http/
+│   ├── Controllers/
+│   │   └── Api/
+│   │       ├── AuthController.php        # Autentikasi (register, login, logout, me)
+│   │       ├── SiswaController.php       # Request/response siswa
+│   │       ├── GuruController.php        # Request/response guru
+│   │       └── KelasController.php       # Request/response kelas
+│   └── Resources/
+│       ├── SiswaResource.php             # Transformasi data siswa
+│       ├── GuruResource.php
+│       └── KelasResource.php
+├── Models/
+│   ├── User.php                         # Model user (default, ditambah HasApiTokens)
+│   ├── Siswa.php
+│   ├── Guru.php
+│   └── Kelas.php
+├── Services/                            # Business logic layer
+│   ├── SiswaService.php
+│   ├── GuruService.php
+│   └── KelasService.php
+└── ...
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+**Keunggulan Service Layer:**
+- Controller sangat ramping, cukup validasi input dan pemanggilan service.
+- Logic bisnis tidak terikat HTTP, mudah dipakai ulang di Command, Job, atau Controller lain.
+- Testing unit pada service lebih mandiri tanpa harus menjalankan HTTP request.
 
-## Contributing
+---
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## 🛠️ Instalasi & Persiapan
 
-## Code of Conduct
+### 1. Clone Repository
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```bash
+git clone <url-repo>
+cd sim-sekolah
+```
 
-## Security Vulnerabilities
+### 2. Install Dependencies
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```bash
+composer install
+```
 
-## License
+### 3. Konfigurasi Environment
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Salin file `.env.example` menjadi `.env`:
+
+```bash
+cp .env.example .env
+```
+
+Atur koneksi database di `.env` (misal MySQL):
+
+```
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=sim_sekolah
+DB_USERNAME=root
+DB_PASSWORD=
+```
+
+### 4. Generate Application Key
+
+```bash
+php artisan key:generate
+```
+
+### 5. Menjalankan Migrasi dan Seeder (Opsional)
+
+Pastikan database sudah dibuat, lalu:
+
+```bash
+php artisan migrate --seed   # jika ada seeder
+```
+
+### 6. Link Storage (Wajib untuk akses foto)
+
+```bash
+php artisan storage:link
+```
+
+Folder `public/storage` akan terhubung ke `storage/app/public`. Semua file upload (foto siswa) bisa diakses secara publik.
+
+### 7. Menjalankan Server
+
+```bash
+php artisan serve
+```
+
+Aplikasi berjalan di `http://localhost:8000`.
+
+---
+
+## 🔐 Autentikasi
+
+API menggunakan **Laravel Sanctum** dengan token berbasis `Bearer`. Setelah login atau register, Anda akan mendapatkan token yang harus dilampirkan di header untuk mengakses endpoint yang diproteksi.
+
+| Method | Endpoint | Deskripsi |
+|--------|----------|-----------|
+| POST   | `/api/register` | Registrasi admin baru |
+| POST   | `/api/login`    | Login, mendapatkan token |
+| POST   | `/api/logout`   | Logout (menghapus token) |
+| GET    | `/api/me`       | Profil pengguna yang sedang login |
+
+**Contoh pemanggilan:**
+
+```http
+POST /api/login
+Content-Type: application/json
+
+{
+  "email": "admin@sekolah.id",
+  "password": "rahasia123"
+}
+```
+
+**Response:**
+
+```json
+{
+  "user": {
+    "id": 1,
+    "name": "Admin Sekolah",
+    "email": "admin@sekolah.id"
+  },
+  "token": "1|rFh7..."
+}
+```
+
+Simpan token, lalu gunakan di header setiap request selanjutnya:
+
+```
+Authorization: Bearer 1|rFh7...
+```
+
+---
+
+## 📡 API Endpoints
+
+### 👩‍🎓 Siswa
+
+| Method | Endpoint | Protected | Deskripsi |
+|--------|----------|-----------|-----------|
+| GET    | `/api/siswa` | ✅ | List semua siswa |
+| POST   | `/api/siswa` | ✅ | Tambah siswa (bisa multipart) |
+| GET    | `/api/siswa/{id}` | ✅ | Detail satu siswa |
+| PUT    | `/api/siswa/{id}` | ✅ | Update data siswa |
+| DELETE | `/api/siswa/{id}` | ✅ | Hapus siswa |
+
+**Body `POST /api/siswa` (JSON):**
+
+```json
+{
+  "nis": "2024001",
+  "nama": "Budi Santoso",
+  "kelas_id": 1,
+  "alamat": "Jl. Melati No.12"
+}
+```
+
+**Upload foto (multipart/form-data):**
+Tambahkan field `foto` dengan tipe file (gambar). Format yang didukung: `jpeg, png, jpg`.
+
+### 👨‍🏫 Guru
+
+| Method | Endpoint | Protected | Deskripsi |
+|--------|----------|-----------|-----------|
+| GET    | `/api/guru` | ✅ | List semua guru |
+| POST   | `/api/guru` | ✅ | Tambah guru |
+| GET    | `/api/guru/{id}` | ✅ | Detail guru |
+| PUT    | `/api/guru/{id}` | ✅ | Update guru |
+| DELETE | `/api/guru/{id}` | ✅ | Hapus guru |
+
+**Body `POST /api/guru`:**
+
+```json
+{
+  "nip": "199001012020011001",
+  "nama": "Drs. Ahmad Fauzi",
+  "mapel": "Matematika",
+  "telepon": "081234567890",
+  "user_id": null
+}
+```
+
+### 🏫 Kelas
+
+| Method | Endpoint | Protected | Deskripsi |
+|--------|----------|-----------|-----------|
+| GET    | `/api/kelas` | ✅ | List semua kelas |
+| POST   | `/api/kelas` | ✅ | Tambah kelas |
+| GET    | `/api/kelas/{id}` | ✅ | Detail kelas (termasuk wali & siswa) |
+| PUT    | `/api/kelas/{id}` | ✅ | Update kelas (atur wali) |
+| DELETE | `/api/kelas/{id}` | ✅ | Hapus kelas |
+
+**Body `POST /api/kelas`:**
+
+```json
+{
+  "nama": "X IPA 1",
+  "wali_kelas_id": null
+}
+```
+
+---
+
+## 🧪 Testing
+
+Proyek dilengkapi dengan **Unit Test** dan **Integration Test** yang mencakup seluruh service dan endpoint.
+
+### Menjalankan Test
+
+```bash
+php artisan test
+```
+
+### Struktur Test
+
+```
+tests/
+├── Unit/
+│   └── Services/
+│       ├── SiswaServiceTest.php
+│       ├── GuruServiceTest.php
+│       └── KelasServiceTest.php
+└── Feature/
+    └── Api/
+        ├── AuthTest.php
+        ├── SiswaTest.php
+        ├── GuruTest.php
+        └── KelasTest.php
+```
+
+- **Unit test** menguji business logic di layer Service (tanpa HTTP).
+- **Feature test** mensimulasikan HTTP request ke endpoint API, termasuk skenario autentikasi, upload file, dan validasi.
+
+### Konfigurasi Testing
+
+File `phpunit.xml` sudah diatur untuk menggunakan database SQLite in-memory agar cepat dan terisolasi:
+
+```xml
+<env name="DB_CONNECTION" value="sqlite"/>
+<env name="DB_DATABASE" value=":memory:"/>
+```
+
+---
+
+## 📬 Postman Collection
+
+Untuk memudahkan eksplorasi API, gunakan koleksi Postman yang sudah disediakan:  
+`SIM_Sekolah.postman_collection.json`
+
+**Cara impor:**
+1. Buka Postman → **Import**.
+2. Pilih file koleksi.
+3. Sesuaikan variabel `base_url` (default `http://localhost:8000/api`).
+4. Gunakan request `Auth/Register` atau `Auth/Login`, token akan otomatis disimpan ke variabel.
+
+---
+
+## 📝 Catatan Penting
+
+- Pastikan Anda telah menjalankan `php artisan storage:link` agar foto siswa dapat diakses secara publik.
+- Gunakan model binding Laravel sehingga data otomatis diambil melalui dependency injection di service.
+- Semua validasi dilakukan di controller, namun bisa dipindahkan ke **Form Request** untuk lebih rapi.
+- Untuk lingkungan production, jangan lupa mengatur `APP_ENV=production`, `APP_DEBUG=false`, dan ganti driver queue/session sesuai kebutuhan.
+
+---
+
+## 🧑‍💻 Kontributor
+
+Proyek ini dibuat sebagai bagian dari kegiatan BSNP backend developer test.
+
+---
+
+## 📄 Lisensi
+
+Dikembangkan untuk keperluan internal/demo. Silakan gunakan sesuai kebutuhan.
